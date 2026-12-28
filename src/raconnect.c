@@ -29,6 +29,7 @@
 static int ra_sync(ra_device_t *dev);
 static int ra_inquire(ra_device_t *dev);
 static int ra_confirm(ra_device_t *dev);
+static int ra_request_baudrate(ra_device_t *dev, uint32_t baudrate);
 
 void
 ra_dev_init(ra_device_t *dev) {
@@ -158,12 +159,14 @@ ra_open(ra_device_t *dev, const char *port) {
 void
 ra_close(ra_device_t *dev) {
   if (dev->fd != RA_INVALID_FD) {
-    /* In UART mode, silently reset to 9600 so next connection can sync */
+    /* In UART mode, reset to 9600 so next connection can sync */
     if (dev->uart_mode && dev->baudrate > 9600) {
-      uint8_t pkt[MAX_PKT_LEN];
-      uint8_t data[4] = { 0, 0, 0x25, 0x80 }; /* 9600 bps big-endian */
-      ssize_t len = ra_pack_pkt(pkt, sizeof(pkt), BAU_CMD, data, 4, false);
-      ra_send(dev, pkt, len);
+      int tries = 3; // XXX
+      do {
+        tcflush(dev->fd, TCIFLUSH);
+      } while (ra_request_baudrate(dev, 9600) < 0 && --tries > 0);
+      if (tries == 0)
+        warnx("no response at %u bps: press RESET if reconnecting fails", dev->baudrate);
     }
     close(dev->fd);
     dev->fd = RA_INVALID_FD;
@@ -455,19 +458,12 @@ ra_best_baudrate(uint32_t max) {
   return 9600;
 }
 
-int
-ra_set_baudrate(ra_device_t *dev, uint32_t baudrate) {
+static int
+ra_request_baudrate(ra_device_t *dev, uint32_t baudrate) {
   uint8_t pkt[MAX_PKT_LEN];
   uint8_t resp[16];
   uint8_t data[4];
   ssize_t pkt_len, n;
-
-  /* Check if baudrate is supported by termios */
-  speed_t speed = baudrate_to_speed(baudrate);
-  if (speed == B0) {
-    warnx("unsupported baud rate: %u", baudrate);
-    return -1;
-  }
 
   /* Pack baudrate as big-endian */
   data[0] = (baudrate >> 24) & 0xFF;
@@ -497,6 +493,19 @@ ra_set_baudrate(ra_device_t *dev, uint32_t baudrate) {
 
   /* Wait 1ms as per spec before changing local baudrate */
   usleep(1000);
+  return 0;
+}
+
+int
+ra_set_baudrate(ra_device_t *dev, uint32_t baudrate) {
+  speed_t speed = baudrate_to_speed(baudrate);
+  if (speed == B0) {
+    warnx("unsupported baud rate: %u", baudrate);
+    return -1;
+  }
+
+  if (ra_request_baudrate(dev, baudrate) < 0)
+    return -1;
 
   /* Change local serial port baudrate */
   if (set_serial_attrs(dev->fd, speed) < 0) {
