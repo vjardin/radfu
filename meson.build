@@ -133,4 +133,16 @@ if cmocka.found()
     'src/compat.c',
     dependencies : cmocka)
   test('formats', test_formats)
+
+  if host_machine.system() != 'windows'
+    test_device = executable('test_device',
+      'tests/test_device.c',
+      'src/radfu.c',
+      'src/rapacker.c',
+      'src/formats.c',
+      'src/progress.c',
+      platform_src,
+      dependencies : [cmocka] + deps)
+    test('device', test_device)
+  endif
 endif
