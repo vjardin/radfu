@@ -916,7 +916,7 @@ main(int argc, char *argv[]) {
         printf("DLM State:          %s (0x%02X)\n", ra_dlm_state_name(dlm_state), dlm_state);
       }
       printf("\n");
-      ra_get_area_info(&dev, true);
+      ret = ra_get_area_info(&dev, true);
     }
     break;
   case CMD_READ:
