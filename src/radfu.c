@@ -1277,42 +1277,28 @@ ra_write(ra_device_t *dev,
       return -1;
     }
 
-    /* Compare parsed data with read-back */
-    tmpfd = open(tmpfile, O_RDONLY);
-    if (tmpfd < 0) {
+    /* Compare parsed data with read-back whose end is aligned to the read unit */
+    FILE *fp = fopen(tmpfile, "rb");
+    if (fp == NULL) {
+      warn("failed to open %s", tmpfile);
       unlink(tmpfile);
       free(parsed.data);
       return -1;
     }
 
-    uint8_t buf[CHUNK_SIZE];
-    bool match = true;
-    size_t compared = 0;
+    uint32_t compared = 0;
+    while (compared < size && fgetc(fp) == parsed.data[compared])
+      compared++;
 
-    while (compared < file_size) {
-      ssize_t n_read = read(tmpfd, buf, CHUNK_SIZE);
-      if (n_read < 0) {
-        match = false;
-        break;
-      }
-      if (n_read == 0)
-        break;
-
-      size_t cmp_len = (size_t)n_read;
-      if (memcmp(parsed.data + compared, buf, cmp_len) != 0) {
-        match = false;
-        break;
-      }
-      compared += cmp_len;
-    }
-
-    close(tmpfd);
+    fclose(fp);
     unlink(tmpfile);
 
-    if (match)
-      printf("Verify complete\n");
-    else
-      printf("Verify failed\n");
+    if (compared < size) {
+      warnx("Verify failed at 0x%08X", start + compared);
+      free(parsed.data);
+      return -1;
+    }
+    printf("Verify complete\n");
   }
 
   free(parsed.data);
