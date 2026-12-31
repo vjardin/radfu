@@ -6,12 +6,15 @@
  * Tests of whole commands with a simulated bootloader in another process
  */
 
+#define _DEFAULT_SOURCE
+
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <setjmp.h>
 #include <cmocka.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
