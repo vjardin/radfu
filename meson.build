@@ -1,19 +1,20 @@
 project('radfu', 'c',
-  version : '0.0.1',
+  version : '1.5.0',
   license : 'AGPL-3.0',
   default_options : ['c_std=c11', 'warning_level=3'])
 
 # Get version from git describe (tag or sha), fallback to project version
+# when there is no git, as in the builds of the Debian and Fedora packages
 git = find_program('git', required : false)
 if git.found()
   git_describe = run_command(git, 'describe', '--tags', '--always', check : false)
   if git_describe.returncode() == 0
     version = git_describe.stdout().strip()
   else
-    version = meson.project_version()
+    version = 'v' + meson.project_version()
   endif
 else
-  version = meson.project_version()
+  version = 'v' + meson.project_version()
 endif
 
 # Pass version to source code
