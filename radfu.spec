@@ -1,5 +1,5 @@
 Name:           radfu
-Version:        1.4.1
+Version:        1.5.0
 Release:        1%{?dist}
 Summary:        Renesas RA Device Firmware Update tool
 

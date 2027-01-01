@@ -1,3 +1,17 @@
+radfu (1.5.0-1) unstable; urgency=low
+
+  * Add backup and restore commands (config area: backup only)
+  * Add MCUboot image detection to status command
+  * Add fm2app-get and fm2app-set commands for the boot preferences
+  * Fix verify and blank-check failures above 1 KB
+  * Fix erase --area code when the code flash has several areas
+  * Fix status command to report data flash usage as unknown
+  * Fix write -v to return an error on a mismatch
+  * Fix info to return an error when the device stops responding
+  * Fix UART reconnection when the baud rate reset gets lost
+
+ -- Vincent Jardin <vjardin@free.fr>  Fri, 01 Jan 2027 01:26:38 +0100
+
 radfu (1.4.1-1) unstable; urgency=low
 
   * Fix status command to correctly scan all flash areas including Area 0
