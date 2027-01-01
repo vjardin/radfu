@@ -1,3 +1,9 @@
+radfu (1.5.1-1) unstable; urgency=low
+
+  * Fix version shown by the Debian and Fedora packages (was 0.0.1)
+
+ -- Vincent Jardin <vjardin@free.fr>  Fri, 01 Jan 2027 01:42:09 +0100
+
 radfu (1.5.0-1) unstable; urgency=low
 
   * Add backup and restore commands (config area: backup only)

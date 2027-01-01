@@ -1,5 +1,5 @@
 project('radfu', 'c',
-  version : '1.5.0',
+  version : '1.5.1',
   license : 'AGPL-3.0',
   default_options : ['c_std=c11', 'warning_level=3'])
 
